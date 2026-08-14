@@ -1,0 +1,22 @@
+{
+  "description": "siga o exemplo da documentação abaixo para preencher um arquivo 'config_server.json' corretamente",
+
+  "api_key": "insira_chave_para_aplicacao_aqui",
+
+  "subredes_filiais": {
+    "0": "Desenvolvimento Local",
+    "10": "Matriz - São Paulo",
+    "20": "Filial - Rio de Janeiro",
+    "30": "Filial - Minas Gerais",
+    "etc": "Adicione novas subredes (terceiro octeto do IP) conforme necessário"
+  },
+  "softwares_proibidos": [
+    "torrent",
+    "hamachi",
+    "utorrent",
+    "bittorrent",
+    "steam",
+    "stremio",
+    "adicione mais softwares proibidos conforme necessário"
+  ]
+}

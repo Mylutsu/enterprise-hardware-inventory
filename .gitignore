@@ -1,0 +1,22 @@
+# --- Configurações Reais/Sensíveis da Empresa ---
+agent/config_agent.json
+server/config_server.json
+
+# --- Banco de Dados Local ---
+instance/
+*.db
+
+# --- Arquivos de Compilação (PyInstaller) ---
+dist/
+build/
+*.spec
+*.exe
+
+# --- Arquivos Temporários e Dumps de Teste ---
+inventario_maquina.json
+**/__pycache__/
+*.pyc
+
+# --- Arquivos do Sistema Operacional ---
+.DS_Store
+Thumbs.db

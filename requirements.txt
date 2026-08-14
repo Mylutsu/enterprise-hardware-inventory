@@ -1,0 +1,22 @@
+# ==========================================
+# BACKEND & SERVIDOR WEB (FLASK)
+# ==========================================
+Flask>=3.0.0
+Flask-SQLAlchemy>=3.1.0
+
+# Exportação de Relatórios
+pandas>=2.1.0
+openpyxl>=3.1.2
+
+# ==========================================
+# AGENTE DE COLETA & COMUNICAÇÃO (WINDOWS)
+# ==========================================
+requests>=2.31.0
+psutil>=5.9.5
+WMI>=1.5.1
+pywin32>=306
+
+# ==========================================
+# FERRAMENTAS DE COMPILAÇÃO & EMPACOTAMENTO
+# ==========================================
+pyinstaller>=6.0.0

@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel de Inventário de TI</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome Ícones -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- DataTables CSS -->
+    <link href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+    <link href="https://cdn.datatables.net/responsive/2.5.0/css/responsive.bootstrap5.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background-color: #f4f6f9;
+        }
+        .card-kpi {
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            transition: transform 0.2s;
+        }
+        .card-kpi:hover {
+            transform: translateY(-3px);
+        }
+        .table-container {
+            background: #ffffff;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        .badge-status {
+            font-size: 0.85rem;
+            padding: 6px 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header / Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4 shadow">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand fw-bold" href="#">
+                <i class="fa-solid fa-server me-2"></i>Inventário de TI
+            </a>
+            <div class="d-flex">
+                <a href="/exportar/excel" class="btn btn-success fw-semibold">
+                    <i class="fa-solid fa-file-excel me-2"></i>Exportar Relatório Excel
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid px-4 mb-5">
+
+        <!-- Linha de KPIs / Dashboard -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-3">
+                <div class="card card-kpi bg-primary text-white p-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-uppercase mb-1" style="font-size: 0.8rem;">Total de Dispositivos</h6>
+                            <h2 class="mb-0 fw-bold">{{ maquinas|length }}</h2>
+                        </div>
+                        <i class="fa-solid fa-laptop-file fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card card-kpi bg-info text-white p-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-uppercase mb-1" style="font-size: 0.8rem;">Notebooks</h6>
+                            <h2 class="mb-0 fw-bold">{{ total_notebooks }}</h2>
+                        </div>
+                        <i class="fa-solid fa-laptop fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card card-kpi bg-secondary text-white p-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-uppercase mb-1" style="font-size: 0.8rem;">Desktops</h6>
+                            <h2 class="mb-0 fw-bold">{{ total_desktops }}</h2>
+                        </div>
+                        <i class="fa-solid fa-desktop fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card card-kpi bg-warning text-dark p-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-uppercase mb-1" style="font-size: 0.8rem;">Alertas de Softwares</h6>
+                            <h2 class="mb-0 fw-bold">{{ total_alertas_software }}</h2>
+                        </div>
+                        <i class="fa-solid fa-triangle-exclamation fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Seção de Gráficos -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="card shadow-sm border-0 p-3">
+                    <h6 class="fw-bold mb-3"><i class="fa-solid fa-chart-pie me-2"></i>Dispositivos por Filial</h6>
+                    <div style="height: 250px;">
+                        <canvas id="chartFiliais"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card shadow-sm border-0 p-3">
+                    <h6 class="fw-bold mb-3"><i class="fa-solid fa-chart-bar me-2"></i>Distribuição por Tipo</h6>
+                    <div style="height: 250px;">
+                        <canvas id="chartTipos"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabela Principal de Inventário -->
+        <div class="table-container">
+            <h5 class="fw-bold mb-3 text-secondary"><i class="fa-solid fa-list me-2"></i>Maquinário Cadastrado</h5>
+            
+            <table id="tabela-inventario" class="table table-striped table-hover align-middle w-100">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Máquina</th>
+                        <th>Usuário</th>
+                        <th>Filial</th>
+                        <th>Tipo</th>
+                        <th>S.O.</th>
+                        <th>IP</th>
+                        <th>Status</th>
+                        <th>Alertas</th>
+                        <th>Última Atualização</th>
+                        <th class="text-center">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for maquina in maquinas %}
+                    <tr>
+                        <td class="fw-bold text-primary">{{ maquina.nome_maquina }}</td>
+                        <td>{{ maquina.usuario_nome }}</td>
+                        <td><span class="badge bg-light text-dark border">{{ maquina.filial }}</span></td>
+                        <td>{{ maquina.tipo }}</td>
+                        <td>{{ maquina.sistema_operacional }}</td>
+                        <td><code>{{ maquina.ip_origem }}</code></td>
+                        <td>
+                            <span class="badge badge-status {{ maquina.classe_status }}">
+                                {{ maquina.texto_status }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if maquina.softwares_proibidos %}
+                                <button type="button" 
+                                        class="btn btn-sm btn-danger badge" 
+                                        data-bs-toggle="popover" 
+                                        data-bs-trigger="focus" 
+                                        title="Softwares Não Autorizados" 
+                                        data-bs-content="{{ maquina.softwares_proibidos|join(', ') }}">
+                                    <i class="fa-solid fa-triangle-exclamation me-1"></i> {{ maquina.softwares_proibidos|length }} Detectado(s)
+                                </button>
+                            {% else %}
+                                <span class="badge bg-success-subtle text-success border border-success">OK</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ maquina.ultima_atualizacao.strftime('%d/%m/%Y %H:%M') if maquina.ultima_atualizacao else 'N/A' }}</td>
+                        
+                        <!-- CÉLULA DE AÇÕES: BOTÃO E MODAL FICAM JUNTOS AQUI -->
+                        <td class="text-center">
+                            <!-- Botão que aciona o Modal -->
+                            <button type="button" 
+                                    class="btn btn-sm btn-outline-primary" 
+                                    data-bs-toggle="modal" 
+                                    data-bs-target="#editModal{{ maquina.id }}" 
+                                    title="Editar Usuário / Informações">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </button>
+
+                            <!-- ESTA É A CORREÇÃO: MODAL DENTRO DA CÉLULA <TD> -->
+                            <div class="modal fade" id="editModal{{ maquina.id }}" tabindex="-1" aria-labelledby="modalLabel{{ maquina.id }}" aria-hidden="true">
+                                <div class="modal-dialog">
+                                    <div class="modal-content text-start text-dark">
+                                        <div class="modal-header bg-primary text-white">
+                                            <h5 class="modal-title" id="modalLabel{{ maquina.id }}">
+                                                <i class="fa-solid fa-pen-to-square me-2"></i>Editar: {{ maquina.nome_maquina }}
+                                            </h5>
+                                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                                        </div>
+                                        <form action="/maquina/editar/{{ maquina.id }}" method="POST">
+                                            <div class="modal-body">
+                                                <div class="mb-3">
+                                                    <label class="form-label fw-bold">E-mail Capturado (Agente):</label>
+                                                    <input type="text" class="form-control" value="{{ maquina.usuario_email or 'N/A' }}" readonly disabled>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label for="patrimonio_{{ maquina.id }}" class="form-label fw-bold">Número de Patrimônio / Tag:</label>
+                                                    <input type="text" 
+                                                        class="form-control" 
+                                                        id="patrimonio_{{ maquina.id }}" 
+                                                        name="patrimonio" 
+                                                        value="{{ maquina.patrimonio or '' }}" 
+                                                        placeholder="Ex: PAT-00123">
+                                                    <div class="form-text">Identificação física afixada no equipamento.</div>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label for="usuario_manual_{{ maquina.id }}" class="form-label fw-bold">Nome Manual do Usuário:</label>
+                                                    <input type="text" 
+                                                           class="form-control" 
+                                                           id="usuario_manual_{{ maquina.id }}" 
+                                                           name="usuario_manual" 
+                                                           value="{{ maquina.usuario_manual or '' }}" 
+                                                           placeholder="Ex: João Silva">
+                                                    <div class="form-text">Preencha se desejar sobrescrever a exibição do nome do usuário.</div>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label class="form-label fw-bold">Chave Windows:</label>
+                                                    <input type="text" class="form-control" value="{{ maquina.chave_windows or 'N/A' }}" readonly disabled>
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                                <button type="submit" class="btn btn-primary">Salvar Alterações</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- FIM DO MODAL -->
+
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <!-- Scripts: JQuery, Bootstrap 5, DataTables e Chart.js -->
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        $(document).ready(function() {
+            // Inicialização da Tabela DataTables
+            var tabela = $('#tabela-inventario').DataTable({
+                "order": [[ 8, "desc" ]], // Ordena por padrão pela última atualização (coluna 8)
+                "pageLength": 10,
+                "responsive": true,
+                "autoWidth": false,
+                "language": {
+                    "url": "https://cdn.datatables.net/plug-ins/1.13.6/i18n/pt-BR.json"
+                }
+            });
+
+            // ESTA É A CORREÇÃO DO POPOVER: Reativa os Popovers toda vez que o DataTables redesenha a tabela
+            tabela.on('draw', function () {
+                var popoverTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="popover"]'));
+                popoverTriggerList.map(function (popoverTriggerEl) {
+                    return new bootstrap.Popover(popoverTriggerEl);
+                });
+            });
+
+            // Primeira chamada para a página inicial
+            var popoverTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="popover"]'));
+            popoverTriggerList.map(function (popoverTriggerEl) {
+                return new bootstrap.Popover(popoverTriggerEl);
+            });
+
+            // Gráfico 1: Dispositivos por Filial
+            var ctxFiliais = document.getElementById('chartFiliais').getContext('2d');
+            new Chart(ctxFiliais, {
+                type: 'doughnut',
+                data: {
+                    labels: {{ filiais_labels|tojson if filiais_labels else [] }},
+                    datasets: [{
+                        data: {{ filiais_qtds|tojson if filiais_qtds else [] }},
+                        backgroundColor: ['#0d6efd', '#198754', '#ffc107', '#0dcaf0', '#6c757d']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+
+            // Gráfico 2: Tipos de Dispositivos
+            var ctxTipos = document.getElementById('chartTipos').getContext('2d');
+            new Chart(ctxTipos, {
+                type: 'bar',
+                data: {
+                    labels: ['Notebooks', 'Desktops'],
+                    datasets: [{
+                        label: 'Quantidade',
+                        data: [{{ total_notebooks or 0 }}, {{ total_desktops or 0 }}],
+                        backgroundColor: ['#0dcaf0', '#6c757d']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

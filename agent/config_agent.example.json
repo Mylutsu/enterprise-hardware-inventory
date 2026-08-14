@@ -1,0 +1,5 @@
+{
+  "servidor_url": "http://127.0.0.1:5000/api/inventario",
+  "api_key": "insira_chave_para_aplicacao_aqui",
+  "timeout_requisicao": 10
+}
