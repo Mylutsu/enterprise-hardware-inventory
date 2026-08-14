@@ -190,7 +190,7 @@ def detectar_filial_por_ip(ip_cliente):
     identifica a unidade (ex: 192.168.10.X = Matriz). Caso sua infraestrutura
     não utilize este padrão, ajustar o mapeamento no arquivo 'config_server.json'.
     """
-    if not ip_cliente:cadastrada
+    if not ip_cliente:
         return "-"
         
     mapeamento = CONFIG_SERVER.get("subredes_filiais", {})
